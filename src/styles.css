@@ -444,6 +444,32 @@ button {
   padding: 28px;
 }
 
+.image-hover-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 56px;
+  background: rgba(0, 0, 0, .72);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
+}
+
+.image-hover-preview.is-visible {
+  opacity: 1;
+}
+
+.image-hover-preview img {
+  max-width: min(88vw, 1440px);
+  max-height: 82vh;
+  border-radius: 10px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
+  background: #fff;
+  object-fit: contain;
+}
+
 @media (max-width: 920px) {
   .app-shell {
     grid-template-columns: 1fr;
@@ -491,6 +517,15 @@ button {
 
   .viewer-mode .stage-wrap {
     padding: 18px;
+  }
+
+  .image-hover-preview {
+    padding: 18px;
+  }
+
+  .image-hover-preview img {
+    max-width: 94vw;
+    max-height: 78vh;
   }
 }
 

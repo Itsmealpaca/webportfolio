@@ -34,6 +34,7 @@ const saveEditBtn = document.querySelector('#saveEditBtn');
 const resetSelectionBtn = document.querySelector('#resetSelectionBtn');
 const IS_LOCAL_HOST = ['localhost', '127.0.0.1'].includes(location.hostname);
 const IS_DEPLOYED_STATIC = !IS_LOCAL_HOST || new URLSearchParams(location.search).get('viewer') === '1';
+const IMAGE_PREVIEW_SLIDE_LIMIT = 6;
 
 let slides = [];
 let activeIndex = 0;
@@ -49,6 +50,8 @@ let isApplyingControls = false;
 let isApplyingInlineBold = false;
 let activeDrag = null;
 let suppressNextStageClick = false;
+let imagePreviewEl = null;
+let imagePreviewSlot = null;
 const slideHtml = new Map();
 const undoStack = [];
 const MIN_SCALE = 0.15;
@@ -82,6 +85,10 @@ function bindEvents() {
   window.addEventListener('keydown', handleKeys);
   stageWrap.addEventListener('scroll', handleStageScroll, { passive: true });
   stageWrap.addEventListener('wheel', handleWheelZoom, { passive: false });
+  stage.addEventListener('pointermove', handleImagePreviewMove);
+  stage.addEventListener('pointerleave', hideImagePreview);
+  stage.addEventListener('mousemove', handleImagePreviewMove);
+  stage.addEventListener('mouseleave', hideImagePreview);
   stage.addEventListener('pointerdown', handleStagePointerDown);
   stage.addEventListener('click', handleStageClick);
 
@@ -331,6 +338,63 @@ function nextFrame() {
 
 function slideFrame(html, index) {
   return `<div class="slide-frame" data-index="${index}">${html}</div>`;
+}
+
+function handleImagePreviewMove(event) {
+  if (!IS_DEPLOYED_STATIC || editMode || isPrintRoute()) return;
+  const slot = findPreviewSlotAtPoint(event.clientX, event.clientY);
+  if (!slot) {
+    hideImagePreview();
+    return;
+  }
+  showImagePreview(slot);
+}
+
+function showImagePreview(slot) {
+  const src = slot.getAttribute('src');
+  if (!src) return;
+  if (slot === imagePreviewSlot && imagePreviewEl?.classList.contains('is-visible')) return;
+  imagePreviewSlot = slot;
+  if (!imagePreviewEl) {
+    imagePreviewEl = document.createElement('div');
+    imagePreviewEl.className = 'image-hover-preview';
+    imagePreviewEl.setAttribute('aria-hidden', 'true');
+    imagePreviewEl.innerHTML = '<img alt="">';
+    document.body.appendChild(imagePreviewEl);
+  }
+
+  const image = imagePreviewEl.querySelector('img');
+  const fallbackSrc = new URL(src, `${location.origin}/`).href;
+  image.onerror = () => {
+    if (image.src !== fallbackSrc) image.src = fallbackSrc;
+  };
+  image.src = getPreviewImageSrc(src);
+  image.alt = slot.getAttribute('placeholder') || '확대 이미지';
+  imagePreviewEl.classList.add('is-visible');
+}
+
+function hideImagePreview() {
+  imagePreviewSlot = null;
+  imagePreviewEl?.classList.remove('is-visible');
+}
+
+function findPreviewSlotAtPoint(clientX, clientY) {
+  if (clientX == null || clientY == null) return null;
+  return [...stage.querySelectorAll('.slide-frame')]
+    .slice(0, IMAGE_PREVIEW_SLIDE_LIMIT)
+    .flatMap((frame) => [...frame.querySelectorAll('image-slot[src]')])
+    .find((slot) => {
+      const rect = slot.getBoundingClientRect();
+      return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+    }) || null;
+}
+
+function getPreviewImageSrc(src) {
+  const originalSrc = src.replace(
+    /^assets\/replacements\/(.+)\.png$/,
+    'assets/replacements/originals/$1-original.png',
+  );
+  return new URL(originalSrc, `${location.origin}/`).href;
 }
 
 function updateActiveSlide() {
