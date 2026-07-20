@@ -1,0 +1,112 @@
+<section data-label="2-2 두 프로젝트 개요" data-speaker-notes="매출 성과를 내는 반복·지속 가능한 구조 찾기. 실제 인입 퍼널 6노드 + 세 지점의 문제→대응(진단 서베이·체험 전환 모델 예고). 전환 70%가 TM에 쏠림." class="s">
+    <div style="display:flex;align-items:center;gap:18px;"><span class="num">2-2</span><span class="kick">두부 · 프로젝트 배경</span></div>
+    <h2 class="ttl">전환 퍼널에서 발견한 병목과 개선 실행</h2>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">
+      <div class="row" style="gap:14px;"><span style="width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;margin-top:15px;"></span><span style="font-size:26px;line-height:1.5;color:var(--soft);">주 전환 퍼널: 마케팅 채널 → 랜딩 페이지 → 커리큘럼 진단 서베이(리드 인입) → TM (전화 상담)&nbsp; → 전환</span></div>
+      <div class="row" style="gap:14px;"><span style="width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;margin-top:15px;"></span><span style="font-size:26px;line-height:1.5;color:var(--soft);">장기권 전환의 약 70%가 TM에서 발생해, 높은 상담 공수와 불안정한 전환 효율로 CAC가 상승하고 인입 확대에 한계로 작용</span></div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-start;gap:14px;margin-top:34px;min-height:0;">
+      <!-- 계층형 퍼널 (주인공) -->
+      <div style="display:flex;flex-direction:column;">
+        <div style="position:relative;margin-left:112px;width:calc(100% - 112px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px;align-items:start;--col-gap:28px;--col-w:calc((100% - (2 * var(--col-gap))) / 3);padding-top:26px;">
+          <div data-role="landing-node" style="position:relative;z-index:2;justify-self:center;width:60%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:14px 8px;min-height:104px;background:var(--frame);border:1px solid var(--line);box-shadow:var(--card);border-radius:14px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--soft)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h3"></path></svg>
+            <span class="node" style="font-size:26px;">랜딩 페이지</span>
+          </div>
+          <div data-role="survey-node" style="position:relative;z-index:2;justify-self:center;width:60%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:14px 8px;min-height:104px;background:var(--frame);border:1px solid var(--line);box-shadow:var(--card);border-radius:14px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--soft)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"></rect><path d="M9 3h6v3H9z"></path><path d="M9 12l1.5 1.5L13 11"></path><path d="M9 17h6"></path></svg>
+            <span class="node" style="font-size:26px;white-space:nowrap;">커리큘럼 진단 서베이</span>
+          </div>
+          <div data-role="tm-node" style="position:relative;z-index:2;justify-self:center;width:60%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:14px 8px;min-height:104px;background:var(--accent);color:var(--on-accent);border-radius:14px;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 38%,transparent);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c0 9 6 15 15 15l-3-4-4 1c-2-1-4-3-5-5l1-4z"></path></svg>
+            <span style="font-size:26px;font-weight:600;line-height:1.2;">TM 수행</span>
+          </div>
+
+          <svg data-role="survey-arrow" viewBox="0 0 100 16" preserveAspectRatio="none" style="position:absolute;left:calc(var(--col-w) * 0.8);top:61px;width:calc((var(--col-w) * 0.4) + var(--col-gap) + 12px);height:16px;z-index:1;display:block;overflow:visible;" aria-hidden="true"><defs><marker id="arrow-head-survey" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="var(--muted)"></path></marker></defs><line x1="0" y1="8" x2="92" y2="8" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-head-survey)"></line></svg>
+          <div style="position: absolute; left: calc(var(--col-w) + (var(--col-gap) / 2)); top: 32px; transform: translateX(-50%); font-size: 20px; font-weight:600; line-height: 1; color: var(--muted); z-index: 3;">설문 참여 (10%)</div>
+
+          <svg data-role="tm-arrow" viewBox="0 0 100 16" preserveAspectRatio="none" style="position:absolute;left:calc((var(--col-w) * 1.8) + var(--col-gap));top:61px;width:calc((var(--col-w) * 0.4) + var(--col-gap) + 12px);height:16px;z-index:1;display:block;overflow:visible;" aria-hidden="true"><defs><marker id="arrow-head-tm" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="var(--muted)"></path></marker></defs><line x1="0" y1="8" x2="92" y2="8" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-head-tm)"></line></svg>
+          <div style="position:absolute;left:calc((2 * var(--col-w)) + var(--col-gap) + (var(--col-gap) / 2));top:32px;transform:translateX(-50%);font-size:20px;font-weight:600;line-height:1;color:var(--muted);white-space:nowrap;z-index:3;">TM 신청 (60%)</div>
+        </div>
+
+        <div style="position:relative;margin-left:112px;width:calc(100% - 112px);height:116px;--col-gap:28px;--col-w:calc((100% - (2 * var(--col-gap))) / 3);">
+          <span style="position: absolute; top: 10px; left: calc(var(--col-w) / 2); transform: translateX(-50%); font-size: 20px; font-weight: 400; color: var(--soft); white-space: nowrap;" class="">직접 전환 10%</span>
+          <span style="position: absolute; top: 10px; left: calc(var(--col-w) + var(--col-gap) + (var(--col-w) / 2)); transform: translateX(-50%); font-size: 20px; font-weight: 400; color: var(--soft); white-space: nowrap;" class="">비TM 전환 20%</span>
+          <span style="position: absolute; top: 10px; left: calc((2 * var(--col-w)) + (2 * var(--col-gap)) + (var(--col-w) / 2)); transform: translateX(-50%); font-size: 20px; font-weight: 800; color: rgb(79, 70, 229); white-space: nowrap;" class="">TM 전환 70%</span>
+
+          <div data-role="landing-drop-line" style="position:absolute;top:42px;left:calc(var(--col-w) / 2);width:2px;height:24px;background:var(--muted);border-radius:1px;transform:translateX(-1px);"></div>
+          <div data-role="survey-drop-line" style="position:absolute;top:42px;left:calc(var(--col-w) + var(--col-gap) + (var(--col-w) / 2));width:2px;height:24px;background:var(--muted);border-radius:1px;transform:translateX(-1px);"></div>
+          <div data-role="tm-drop-line" style="position:absolute;top:42px;left:calc((2 * var(--col-w)) + (2 * var(--col-gap)) + (var(--col-w) / 2));width:2px;height:24px;background:var(--muted);border-radius:1px;transform:translateX(-1px);"></div>
+          <div data-role="conversion-rail" style="position:absolute;top:66px;left:calc((var(--col-w) / 2) - 1px);width:calc((2 * var(--col-gap)) + (2 * var(--col-w)) + 2px);height:2px;background:var(--muted);border-radius:1px;"></div>
+          <svg data-role="conversion-arrow" viewBox="0 0 16 56" preserveAspectRatio="none" style="position:absolute;top:66px;left:calc(var(--col-w) + var(--col-gap) + (var(--col-w) / 2));width:16px;height:56px;transform:translateX(-8px);display:block;overflow:visible;" aria-hidden="true"><defs><marker id="arrow-head-conversion" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="var(--muted)"></path></marker></defs><line x1="8" y1="0" x2="8" y2="48" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-head-conversion)"></line></svg>
+        </div>
+
+        <div style="display:flex;justify-content:center;margin-top:14px;margin-left:112px;width:calc(100% - 112px);">
+          <div data-role="conversion-box" style="width:426px;display:flex;align-items:center;justify-content:center;gap:11px;padding:14px 8px;background:var(--pos);color:var(--on-accent);border-radius:16px;box-shadow:0 10px 26px color-mix(in srgb,var(--pos) 34%,transparent);height:64px;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 12.5l2.5 2.5 4.5-5"></path></svg><span style="font-weight:600;font-size:26px;">전환 · 1년 장기권</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 세 지점의 문제 → 실행 -->
+      <div style="position:relative;margin-top:-14px;padding-top:24px;">
+        <div style="position:absolute;top:0;left:calc(112px + ((100% - 112px) * 0.166667));width:2px;height:22px;background:color-mix(in srgb,var(--line) 55%,transparent);border-radius:0;opacity:.75;"></div>
+        <div style="position:absolute;top:0;left:calc(112px + ((100% - 112px) * 0.5));width:2px;height:22px;background:color-mix(in srgb,var(--line) 55%,transparent);border-radius:0;opacity:.75;"></div>
+        <div style="position:absolute;top:0;left:calc(112px + ((100% - 112px) * 0.833333));width:2px;height:22px;background:color-mix(in srgb,var(--line) 55%,transparent);border-radius:0;opacity:.75;"></div>
+
+        <div style="display:grid;grid-template-columns:108px 1fr;column-gap:4px;align-items:start;">
+          <div style="display:grid;grid-template-rows:40px 88px 104px 32px;row-gap:10px;align-items:center;">
+            <div></div>
+            <div style="display:flex;align-items:center;justify-content:flex-start;padding-left:2px;">
+              <span class="pill pill-sm pill-danger">문제</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:flex-start;padding-left:2px;">
+              <span class="pill pill-sm pill-accent">실행</span>
+            </div>
+            <div></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px;row-gap:10px;align-items:start;">
+            <div data-role="acquisition-title" style="font-size: 24px; font-weight: 600; color: var(--muted); line-height: 1.25; text-align: center;" class="">①마케팅 채널 &amp; 랜딩 페이지 → 획득</div>
+            <div data-role="activation-title" style="font-size: 24px; font-weight: 600; color: var(--muted); line-height: 1.25; white-space: nowrap; text-align: center;" class="">②커리큘럼 진단 서베이 → 활성화</div>
+            <div data-role="conversion-title" style="font-size: 24px; font-weight: 600; color: var(--muted); line-height: 1.25; text-align: center;" class="">③TM 수행 → 구매 전환</div>
+
+            <div data-role="problem-card-1" style="min-height:88px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;">
+              <span style="font-size: 20px; line-height: 1.4; color: var(--soft); white-space: pre-wrap;" data-editor-preserve-breaks="true">제품이 빠르게 변화하는 과정에서 
+고객을 전환시키는 메시지 발굴</span>
+            </div>
+            <div data-role="problem-card-2" style="min-height:88px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;">
+              <span style="font-size: 20px; line-height: 1.4; color: var(--soft); white-space: pre-wrap;" data-editor-preserve-breaks="true">배정 설문이 전달력이 떨어지고 고객 여정이 단절,
+제품 이해가 형성되지 않아 상담을 통한 전환 한계</span>
+            </div>
+            <div data-role="problem-card-3" style="min-height:88px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;">
+              <span style="font-size: 20px; line-height: 1.4; color: var(--soft); white-space: pre-wrap;" data-editor-preserve-breaks="true">TM으로 제품 설득에 성공해도
+높은 가격이 허들로 작용해 전환 한계</span>
+            </div>
+
+            <div data-role="action-card-1" style="min-height:104px;padding:14px 16px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;">
+              <span style="font-size: 20px; line-height: 1.4; color: var(--ink); font-weight: 600; white-space: pre-wrap;" data-editor-preserve-breaks="true" class="">TM을 직접 수행하며 고객 반응을 검증하고, 
+설득력이 있는 키워드를 광고 소재와 랜딩에 반영</span>
+            </div>
+            <div data-role="action-card-2" style="min-height:104px;padding:14px 16px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;">
+              <span style="font-size:20px;line-height:1.4;color:var(--ink);font-weight:600;" class="">서베이 내에서 진단 결과와 보상을 제공하며 제품 이해도를 높이는 상호작용형 서베이로 재설계</span>
+            </div>
+            <div data-role="action-card-3" style="min-height:104px;padding:14px 16px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;">
+              <span style="font-size: 20px; line-height: 1.4; color: var(--ink); font-weight: 600; white-space: pre-wrap;" data-editor-preserve-breaks="true">저부담으로 수업을 경험한 뒤,
+장기권으로 연결을 유도하는 신규 전환 경로 기획</span>
+            </div>
+
+            <div style="display:flex;justify-content:center;">
+              
+            </div>
+            <div style="display:flex;justify-content:center;">
+              <span data-role="project-1-tag" class="pill pill-tag" style="color: var(--accent); background: var(--accent-soft); font-weight: 600;">Project 1 · 상호작용형 전환 서베이로 재설계</span>
+            </div>
+            <div style="display:flex;justify-content:center;">
+              <span data-role="project-2-tag" class="pill pill-tag" style="color: var(--accent); background: var(--accent-soft); font-weight: 600;">Project 2 · 2회 체험 수업 모델 실험</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>

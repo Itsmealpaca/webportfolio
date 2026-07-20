@@ -1,0 +1,74 @@
+:root {
+    --frame:#FFFFFF; --surface:#F8F8FA; --ink:#0A0A0B; --soft:#3C3C43;
+    --muted:#6E6E76; --faint:#AEAEB6; --line:rgba(0,0,0,.08);
+    --accent:#4F46E5; --accent-soft:#EEEDFB;
+    --danger:#C15B4E; --pos:#228779; --warn:#C08A2E;
+    --on-accent:#FFFFFF;
+    --radius:28px; --card:0 6px 22px rgba(0,0,0,.05);
+  }
+  * { box-sizing:border-box; }
+  
+  .s { width:1920px; height:1080px; flex:none; padding:92px 120px; display:flex; flex-direction:column; background:var(--frame); color:var(--ink); font-family:Pretendard,-apple-system,sans-serif; font-variant-numeric:tabular-nums; overflow:hidden; position:relative; border-radius:22px; box-shadow:0 40px 90px rgba(0,0,0,.45); }
+  .s::before { content:attr(data-label); position:absolute; top:18px; left:18px; z-index:60; font-family:Pretendard,sans-serif; font-size:20px; font-weight:700; color:var(--on-accent); background:rgba(18,18,22,.66); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); padding:6px 15px; border-radius:100px; pointer-events:none; }
+  .dark { background:var(--ink); color:var(--on-accent); }
+  .num { font-size:23px; font-weight:700; letter-spacing:.14em; color:var(--faint); }
+  .dark .num { color:var(--faint); }
+  .kick { font-size:23px; font-weight:600; color:var(--muted); letter-spacing:.02em; }
+  .dark .kick { color:var(--accent-soft); }
+  .ttl { font-size:56px; font-weight:800; letter-spacing:-.03em; line-height:1.1; margin:16px 0 0; text-wrap:balance; }
+  .lead { font-size:30px; line-height:1.55; color:var(--soft); text-wrap:pretty; }
+  /* ── 타입 위계 (목적별) · 유지보수용 체계 ──
+     .ttl 56 제목 / .lead 30 부제 / .t-lead 26 섹션 인트로·큰 본문
+     / .t-strong 24 강조 본문·소제목 / .t-body 20 기본 본문
+     / .t-caption 20 캡션·첨부 설명 / .t-micro 20 각주·출처
+     / .num·.kick·.tag 23 라벨 / .big 104 대형 수치 */
+  .t-lead { font-size:26px; line-height:1.5; color:var(--soft); text-wrap:pretty; }
+  .t-strong { font-size:24px; line-height:1.45; color:var(--ink); text-wrap:pretty; }
+  .t-body { font-size:20px; line-height:1.5; color:var(--soft); text-wrap:pretty; }
+  .t-caption { font-size:20px; line-height:1.4; color:var(--muted); text-wrap:pretty; }
+  .t-micro { font-size:20px; line-height:1.4; color:var(--faint); text-wrap:pretty; }
+  .t-bullet { font-size:26px; line-height:1.5; color:var(--soft); text-wrap:pretty; }  /* 상단 요약 불렛 (프로젝트 공통) */
+  .tag { display:inline-flex; align-items:center; white-space:nowrap; flex:none; font-size:23px; font-weight:600; padding:11px 24px; border-radius:100px; background:var(--surface); border:1px solid var(--line); color:var(--soft); }
+  .dark .tag { background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.3); color:var(--on-accent); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--card); }
+  .dark .card { background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.22); box-shadow:0 10px 34px rgba(0,0,0,.22); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
+  .project-summary-card { padding:22px 38px; display:flex; gap:30px; align-items:center; }
+  .project-summary-card.is-highlight { background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.32); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
+  .project-summary-label { flex:0 0 auto; width:106px; padding:10px 0; border-radius:100px; text-align:center; font-size:24px; font-weight:600; letter-spacing:.02em; color:var(--on-accent); background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.38); box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 14px rgba(0,0,0,.18); -webkit-backdrop-filter:blur(14px) saturate(1.5); backdrop-filter:blur(14px) saturate(1.5); }
+  .project-summary-card.is-highlight .project-summary-label { background:rgba(255,255,255,.3); border:1px solid rgba(255,255,255,.6); box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 16px rgba(0,0,0,.2); }
+  .lesson-card { padding:56px; }
+  .appendix-shot-card { padding:14px; display:flex; flex-direction:column; gap:9px; flex:1; min-height:0; }
+  .effect-card { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:18px; text-align:center; background:var(--surface); }
+  .b { width:9px; height:9px; border-radius:50%; background:var(--accent); flex:none; margin-top:13px; }
+  .row > .b { margin-top:15px; }
+  .pill { display:inline-flex; align-items:center; justify-content:center; flex:none; white-space:nowrap; border-radius:100px; font-weight:800; line-height:1; }
+  .pill-sm { min-width:60px; padding:7px 14px; font-size:20px; letter-spacing:.02em; }
+  .pill-data { padding:6px 14px; font-size:20px; letter-spacing:.02em; }
+  .pill-lg { padding:7px 15px; font-size:24px; }
+  .pill-tag { padding:4px 12px; font-size:26px; border-radius:999px; }
+  .pill-accent { color:var(--accent); background:color-mix(in srgb,var(--accent) 13%,var(--frame)); }
+  .pill-danger { color:var(--danger); background:color-mix(in srgb,var(--danger) 13%,var(--frame)); }
+  .pill-muted { color:var(--muted); background:color-mix(in srgb,var(--muted) 13%,var(--frame)); }
+  .pill-success { color:var(--pos); background:color-mix(in srgb,var(--pos) 12%,var(--frame)); }
+  .step-badge { display:inline-flex; align-items:center; justify-content:center; flex:none; background:var(--accent); color:var(--on-accent); font-weight:800; }
+  .step-badge-sm { width:34px; height:34px; border-radius:10px; font-size:20px; }
+  .step-badge-md { width:38px; height:38px; border-radius:11px; font-size:20px; }
+  .step-badge-lg { width:42px; height:42px; border-radius:12px; font-size:22px; }
+  .step-badge-muted-round { width:32px; height:32px; border-radius:50%; font-size:20px; background:var(--surface); color:var(--muted); }
+  .flow-arrow-line { stroke-linecap:round; }
+  .big { font-size:104px; font-weight:800; letter-spacing:-.04em; font-variant-numeric:tabular-nums; line-height:1; color:var(--accent); }
+  /* ── 성과 지표 기본 컴포넌트 (.card 와 함께 사용) ──
+     <div class="card stat"><div class="stat-label">TM 신청률</div>
+       <div class="stat-val">63<span class="up">→76%</span></div></div> */
+  .stat { flex:1; text-align:center; padding:18px 16px; }
+  .stat-label { font-size:20px; color:var(--muted); }
+  .stat-val { font-size:30px; font-weight:800; margin-top:5px; font-variant-numeric:tabular-nums; }
+  .stat-val .up { color:var(--pos); }
+  /* ── 라벨·다이어그램 클래스 ──
+     (섹션 소제목 라벨은 .kick 로 통합)
+     .node 도식 노드 라벨(16/700) / .node-lg (20/700) */
+  .node { font-size:20px; font-weight:600; line-height:1.25; }
+  .node-lg { font-size:20px; font-weight:600; line-height:1.25; }
+  .row { display:flex; gap:18px; }
+  image-slot { --is-bg:var(--surface); }
+  .dark image-slot { --is-bg:var(--ink); }

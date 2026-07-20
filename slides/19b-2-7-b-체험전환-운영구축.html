@@ -1,0 +1,133 @@
+<section data-label="2-7 P2 운영구축" data-speaker-notes="Project 2 · 리드·상담 운영 자동화로 반복 가능한 전환 운영 기반 구축." class="s">
+    <div style="display:flex;align-items:center;gap:18px;"><span class="num">2-7</span><span class="kick">두부 Project 2 · 체험 전환 운영 구축</span></div>
+    <h2 class="ttl">분산된 리드 데이터를 통합하고, 상담 운영을 자동화</h2>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">
+        <div style="display:flex;gap:14px;align-items:flex-start;font-size:26px;line-height:1.38;color:var(--soft);">
+          <span class="b"></span>
+        <div class="">체험 모델이 확장 시 상담 준비 공수가 병목이 되기 때문에, 운영 데이터를 구조화하고 반복 가능한 상담 운영 기반을 기획</div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:flex-start;font-size:26px;line-height:1.38;color:var(--soft);">
+        <span class="b"></span>
+        <div class="">전환 상담에 필요한 고객·수업 데이터를 한 화면에 모으고, 상담 준비 자료와 스크립트를 자동 생성</div>
+      </div>
+    </div>
+
+    <div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 0.28fr;gap:24px;margin-top:52px;min-height:0;align-items:stretch;">
+      <!-- 좌측~중앙 75~80%: 문제 상황 → 통합 → 자동 생성 -->
+      <div style="display:flex;flex-direction:column;gap:12px;min-height:0;">
+        <div style="display:grid;grid-template-columns:.92fr 156px .82fr;gap:14px;align-items:end;height:38px;flex:none;">
+          <div style="font-size: 26px; font-weight:600; color: var(--muted); line-height: 1.25; text-align: center;" class="">상담에 필요한 데이터가 다양한 운영 채널에 분산</div>
+          <div></div>
+          <div style="font-size: 26px; font-weight:600; color: var(--accent); line-height: 1.25; text-align: center;" class="">리스트 통합 관리 및 상담 프로필 조회</div>
+        </div>
+        <div style="flex:1;display:grid;grid-template-columns:.92fr 156px .82fr;gap:14px;min-height:0;align-items:stretch;">
+          <div style="display:flex;flex-direction:column;min-width:0;min-height:0;">
+            
+            <div style="height:545px;display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:0;background:var(--frame);">
+              <div style="flex:0 0 43%;display:flex;flex-direction:column;">
+                <div style="flex: 0 0 auto; padding: 9px 14px; font-size: 22px; font-weight: 400; color: var(--faint); background: var(--surface);">필요 데이터</div>
+                <div style="flex: 1 1 0%; display: flex; align-items: center; padding: 0px 14px; font-size: 22px; font-weight: 600; color: var(--ink); line-height: 1.15; border-top: 1px solid var(--line);"><span style="color:var(--accent);font-weight:800;margin-right:10px;">1</span>기본 프로필</div>
+                <div style="flex: 1 1 0%; display: flex; align-items: center; padding: 0px 14px; font-size: 22px; font-weight: 600; color: var(--ink); line-height: 1.15; border-top: 1px solid var(--line);"><span style="color:var(--accent);font-weight:800;margin-right:10px;">2</span>VoC</div>
+                <div style="flex: 1 1 0%; display: flex; align-items: center; padding: 0px 14px; font-size: 22px; font-weight: 600; color: var(--ink); line-height: 1.15; border-top: 1px solid var(--line);"><span style="color:var(--accent);font-weight:800;margin-right:10px;">3</span>특이사항</div>
+                <div style="flex: 1 1 0%; display: flex; align-items: center; padding: 0px 14px; font-size: 22px; font-weight: 600; color: var(--ink); line-height: 1.15; border-top: 1px solid var(--line);"><span style="color:var(--accent);font-weight:800;margin-right:10px;">4</span>진행자 모니터링</div>
+                <div style="flex: 1 1 0%; display: flex; align-items: center; padding: 0px 14px; font-size: 22px; font-weight: 600; color: var(--ink); line-height: 1.15; border-top: 1px solid var(--line);"><span style="color:var(--accent);font-weight:800;margin-right:10px;">5</span>수업 영상</div>
+                <div style="flex: 1 1 0%; display: flex; align-items: center; padding: 0px 14px; font-size: 22px; font-weight: 600; color: var(--ink); line-height: 1.15; border-top: 1px solid var(--line);"><span style="color:var(--accent);font-weight:800;margin-right:10px;">6</span>인입 상담 기록</div>
+                <div style="flex: 1 1 0%; display: flex; align-items: center; padding: 0px 14px; font-size: 22px; font-weight: 600; color: var(--ink); line-height: 1.15; border-top: 1px solid var(--line);"><span style="color:var(--accent);font-weight:800;margin-right:10px;">7</span>아동 발화 로그</div>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;border-left:1px solid var(--line);">
+                <div style="flex: 0 0 auto; padding: 9px 14px; font-size: 22px; font-weight: 400; color: var(--faint); background: var(--surface);">데이터 출처</div>
+                <div style="flex:1;display:flex;align-items:center;gap:8px;padding:0 14px;border-top:1px solid var(--line);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><circle cx="12" cy="12" r="3"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"></path></svg><span style="font-size: 22px; color: var(--muted); line-height: 1.15;">운영팀 어드민</span></div>
+                <div style="flex:1;display:flex;align-items:center;gap:8px;padding:0 14px;border-top:1px solid var(--line);"><svg width="18" height="18" viewBox="0 0 24 24" style="flex:none;"><rect x="10" y="2.5" width="4" height="11" rx="2" fill="#36C5F0"></rect><rect x="10.5" y="10" width="11" height="4" rx="2" fill="#2EB67D"></rect><rect x="10" y="10.5" width="4" height="11" rx="2" fill="#ECB22E"></rect><rect x="2.5" y="10" width="11" height="4" rx="2" fill="#E01E5A"></rect></svg><span style="font-size: 22px; color: var(--muted); line-height: 1.15;">Slack 실시간 CS 로그 채널</span></div>
+                <div style="flex:1;display:flex;align-items:center;gap:8px;padding:0 14px;border-top:1px solid var(--line);"><svg width="18" height="18" viewBox="0 0 24 24" style="flex:none;"><rect x="10" y="2.5" width="4" height="11" rx="2" fill="#36C5F0"></rect><rect x="10.5" y="10" width="11" height="4" rx="2" fill="#2EB67D"></rect><rect x="10" y="10.5" width="4" height="11" rx="2" fill="#ECB22E"></rect><rect x="2.5" y="10" width="11" height="4" rx="2" fill="#E01E5A"></rect></svg><span style="font-size: 22px; color: var(--muted); line-height: 1.15;">Slack 운영 채널</span></div>
+                <div style="flex:1;display:flex;align-items:center;gap:8px;padding:0 14px;border-top:1px solid var(--line);"><svg width="18" height="18" viewBox="0 0 24 24" style="flex:none;"><rect x="10" y="2.5" width="4" height="11" rx="2" fill="#36C5F0"></rect><rect x="10.5" y="10" width="11" height="4" rx="2" fill="#2EB67D"></rect><rect x="10" y="10.5" width="4" height="11" rx="2" fill="#ECB22E"></rect><rect x="2.5" y="10" width="11" height="4" rx="2" fill="#E01E5A"></rect></svg><span style="font-size: 22px; color: var(--muted); line-height: 1.15;">Slack 진행자 수업 기록 채널</span></div>
+                <div style="flex:1;display:flex;align-items:center;gap:8px;padding:0 14px;border-top:1px solid var(--line);"><svg width="18" height="18" viewBox="0 0 24 24" style="flex:none;"><path fill="#4285F4" d="M13 5l2.5 2.2-2 3.3L10 9z"></path><path fill="#EA4335" d="M13 5l-3 4-3.5-1.2A6 6 0 0113 5z"></path><path fill="#FBBC05" d="M6.5 7.8L10 9l-1.8 4.5H5A5 5 0 016.5 7.8z"></path><path fill="#34A853" d="M18 10l-2.5-2.8-2 3.3 1.5 3.9h3.5A5 5 0 0018 10z"></path></svg><span style="font-size: 22px; color: var(--muted); line-height: 1.15;">Google Cloud</span></div>
+                <div style="flex:1;display:flex;align-items:center;gap:8px;padding:0 14px;border-top:1px solid var(--line);"><svg width="18" height="18" viewBox="0 0 24 24" style="flex:none;"><path fill="#0F9D58" d="M6 2h8l5 5v13a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2z"></path><path fill="var(--on-accent)" fill-opacity=".4" d="M14 2l5 5h-5z"></path><rect x="8" y="11" width="8" height="7" rx="1" fill="var(--on-accent)"></rect><path stroke="#0F9D58" stroke-width="1" d="M8 13.5h8M8 15.7h8M11.3 11.3v6.4"></path></svg><span style="font-size: 22px; color: var(--muted); line-height: 1.15;">Google Sheet 인입 대시보드</span></div>
+                <div style="flex:1;display:flex;align-items:center;gap:8px;padding:0 14px;border-top:1px solid var(--line);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path></svg><span style="font-size: 22px; color: var(--muted); line-height: 1.15;">서비스 메인 앱 DB</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0;min-height:0;height:545px;">
+            <div style="font-size: 22px; font-weight: 600; color: var(--accent); line-height: 1.18; text-align: center; white-space: nowrap;" class="">대시보드로 통합</div>
+            <svg width="118" height="18" viewBox="0 0 118 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;overflow:visible;">
+              <defs><marker id="arrow-head-dashboard" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="var(--accent)"></path></marker></defs>
+              <line x1="0" y1="9" x2="110" y2="9" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-head-dashboard)"></line>
+            </svg>
+          </div>
+
+          <div style="display:flex;flex-direction:column;min-width:0;min-height:0;align-self:start;">
+            <div style="height:545px;display:flex;min-height:0;">
+              <div class="card" style="display:flex;flex-direction:column;padding:18px 18px 16px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);min-height:0;flex:1;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                  <span style="width:34px;height:34px;flex:none;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,var(--frame));color:var(--accent);display:flex;align-items:center;justify-content:center;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 21V9"></path></svg>
+                  </span>
+                  <div style="font-size:24px;font-weight:600;color:var(--ink);line-height:1.2;" class="">체험 수업 리드 대시보드</div>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:10px;min-height:0;margin-top:14px;flex:1;">
+                  <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--frame);border:1px solid var(--line);min-height:0;">
+                    <span class="step-badge step-badge-sm">1</span>
+                    <span style="font-size: 22px; font-weight: 400; color: var(--ink); line-height: 1.25;">전환 콜 대상자 리스트</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--frame);border:1px solid var(--line);min-height:0;">
+                    <span class="step-badge step-badge-sm">2</span>
+                    <span style="font-size: 22px; font-weight: 400; color: var(--ink); line-height: 1.25;" class="">콜 결과에 따른 상태 변경/관리</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--frame);border:1px solid var(--line);min-height:0;">
+                    <span class="step-badge step-badge-sm">3</span>
+                    <span style="font-size: 22px; font-weight: 400; color: var(--ink); line-height: 1.25;" class="">고객별 콜카드 모달</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;padding:16px 16px 14px;border-radius:14px;background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 24%,transparent);min-height:0;flex:1;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;">
+                      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                        <span style="width:32px;height:32px;flex:none;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,var(--frame));color:var(--accent);display:flex;align-items:center;justify-content:center;">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 21V9"></path></svg>
+                        </span>
+                        <div style="font-size:24px;font-weight:600;color:var(--ink);line-height:1.2;">고객별 콜카드</div>
+                      </div>
+                    </div>
+                    <div style="display:grid;grid-template-rows:repeat(3,1fr);gap:10px;min-height:0;margin-top:14px;flex:1;">
+                      <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--frame);border:1px solid var(--line);min-height:0;">
+                        
+                        <span style="font-size: 20px; font-weight: 600; color: var(--ink); line-height: 1.25;">7개 데이터 통합 조회</span>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--frame);border:1px solid var(--line);min-height:0;">
+                        
+                        <span style="font-size: 20px; font-weight: 600; color: var(--ink); line-height: 1.25;">수업 내용 AI 요약</span>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--frame);border:1px solid var(--line);min-height:0;">
+                        
+                        <span style="font-size: 20px; font-weight: 600; color: var(--ink); line-height: 1.25;" class="">상담 스크립트 자동 생성</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 우측 20%: 운영 효과 -->
+      <div style="display:flex;flex-direction:column;gap:12px;min-height:0;">
+        <div style="height: 38px; flex: 0 0 auto; display: flex; align-items: end; justify-content: center; font-size: 26px; font-weight: 600; color: var(--muted); line-height: 1.25; text-align: center;" class="">운영 효율화</div>
+        <div style="height:545px;display:grid;grid-template-rows:repeat(3,171px);gap:16px;min-height:0;">
+          <div class="card effect-card">
+            <div style="font-size: 20px; font-weight:600; color: var(--muted); line-height: 1.2;">상담 준비 소요시간 (건당)</div>
+            <div style="font-weight:600; color: var(--ink); line-height: 1.1; margin-top: 10px; font-size: 30px;">30분 <span style="color: var(--pos); font-size: 30px;">→ 자동화</span></div>
+          </div>
+          <div class="card effect-card">
+            <div style="font-size: 20px; font-weight:600; color: var(--muted); line-height: 1.2;">상담 운영 관리</div>
+            <div style="font-weight: 600; color: var(--ink); line-height: 1.1; margin-top: 10px; font-size: 26px;" class="">공통 양식으로 데이터 생성</div>
+          </div>
+          <div class="card effect-card">
+            <div style="font-size: 20px; font-weight:600; color: var(--muted); line-height: 1.2;">운영 확장성</div>
+            <div style="font-weight: 600; color: var(--ink); line-height: 1.1; margin-top: 10px; font-size: 26px;" class="">대규모 인입 대응 기반 확보</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>

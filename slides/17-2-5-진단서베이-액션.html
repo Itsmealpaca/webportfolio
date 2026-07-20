@@ -1,0 +1,78 @@
+<section data-label="2-5 P1 진단서베이·결과" data-speaker-notes="Project 1 · 상호작용형 전환 서베이 — 실행·이터레이션·결과. 정량+정성." class="s">
+    <div style="display:flex;align-items:center;gap:18px;"><span class="num">2-5</span><span class="kick">두부 Project 1 · 전환 개선과 완료율 회복</span></div>
+    <h2 class="ttl">전환 성과를 만들고, 이탈 구간 개선하며 완료율을 회복</h2>
+    <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:52px;margin-top:28px;min-height:0;">
+      <!-- 좌: 액션 → 성과 -->
+      <div style="display:flex;flex-direction:column;">
+        <div style="display:flex;align-items:center;gap:14px;flex:none;margin-bottom:16px;"><span style="font-size:24px;font-weight:800;color:var(--accent);white-space:nowrap;">액션 → 성과</span><span style="height:1px;flex:1;background:color-mix(in srgb,var(--accent) 24%,transparent);"></span></div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;align-items:stretch;gap:14px;padding:18px 20px;background:var(--frame);border:1px solid var(--line);border-radius:14px;"><span class="step-badge step-badge-md">1</span><div><div style="font-size:24px;font-weight:600;">커리큘럼 배정 정책 기반 서베이 로직 구현하고 구매 흐름으로 연결</div><div style="font-size:20px;color:var(--muted);line-height:1.35;margin-top:3px;">나이·score 기반으로 맞춤 커리큘럼을 배정하고 상세 페이지로 자동 라우팅</div></div></div>
+          <div style="display:flex;align-items:stretch;gap:14px;padding:18px 20px;background:var(--frame);border:1px solid var(--line);border-radius:14px;"><span class="step-badge step-badge-md">2</span><div><div style="font-size:24px;font-weight:600;">설문 분기 QA 자동화</div><div style="font-size:20px;color:var(--muted);line-height:1.35;margin-top:3px;">Tester Bot 구축하여 전체 분기 경로를 자동 검증하여 수동 검수(QA) 최소화</div></div></div>
+        </div><div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;flex:1;min-height:0;max-height:342px;">
+          
+          <div style="flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;min-height:0;">
+            <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);"><image-slot id="d2-5a" style="width:100%;height:100%;" shape="rounded" radius="12" placeholder="두부미 결과 화면 1" data-editable="" data-filled=""></image-slot></div>
+            <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);"><image-slot id="d2-5b" style="width:100%;height:100%;" shape="rounded" radius="12" placeholder="두부미 결과 화면 2" data-editable="" data-filled=""></image-slot></div>
+            <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);"><image-slot id="d2-5c" style="width:100%;height:100%;" shape="rounded" radius="12" placeholder="두부미 결과 화면 3" data-editable="" data-filled=""></image-slot></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:12px;">
+<div class="card stat"><div class="stat-label">TM 신청률</div><div class="stat-val">63<span class="up">→76%</span></div></div>
+<div class="card stat"><div class="stat-label">비TM 결제</div><div class="stat-val">26<span class="up">→33%</span></div></div>
+        </div>
+        
+      </div>
+      <!-- 우: 부작용(완료율 하락) → 회복 -->
+      <div style="display:flex;flex-direction:column;">
+        <div style="display:flex;align-items:center;gap:14px;flex:none;margin-bottom:16px;"><span style="font-size:24px;font-weight:800;color:var(--danger);white-space:nowrap;">부작용 -&gt; 회복</span><span style="height:1px;flex:1;background:color-mix(in srgb,var(--danger) 22%,transparent);"></span></div>
+        <div class="row" style="gap:14px;align-items:flex-start;margin-bottom:8px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--danger);flex:none;margin-top:15px;"></span><span style="font-size: 26px; line-height: 1.42; color: var(--soft); white-space: pre-wrap;" data-editor-preserve-breaks="true" class="">서베이 분량 증가로 완료율이 42%→20%로 하락, 
+우선순위 높은 주요 이탈 구간 개선 실험 반복하며 완료율 회복</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px;height:478px;min-height:0;">
+          <div style="flex:1;display:flex;gap:14px;align-items:center;padding:6px 20px;background:var(--frame);border:1px solid var(--line);border-radius:14px;min-height:0;">
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0;">
+              <div style="font-size: 24px; font-weight:600; color: var(--ink); line-height: 1.25;">첫화면에서 문항 즉시 시작</div>
+              <div style="font-size:20px;color:var(--faint);font-variant-numeric:tabular-nums;">웰컴 페이지 제거해 시작 전 심리적 부담 감소</div>
+              <div><span class="pill pill-sm pill-success" style="gap:8px;font-variant-numeric:tabular-nums;">첫 화면 이탈률 65% → 31.9%</span></div>
+            </div>
+            <div style="flex:none;display:flex;align-items:center;gap:8px;">
+              <div style="display:flex;flex-direction:column;align-items:center;">
+                <div style="width:112px;height:112px;border-radius:12px;overflow:hidden;border:1px solid color-mix(in srgb,var(--danger) 24%,transparent);background:var(--surface);"><image-slot id="d2-5w1" style="width:100%;height:100%;" shape="rect" placeholder="As-Is" data-editable="" data-filled=""></image-slot></div>
+              </div>
+              <span style="flex:none;font-size:24px;color:var(--faint);">→</span>
+              <div style="display:flex;flex-direction:column;align-items:center;">
+                <div style="width:112px;height:112px;border-radius:12px;overflow:hidden;border:1px solid color-mix(in srgb,var(--pos) 30%,transparent);background:var(--surface);"><image-slot id="d2-5w2" style="width:100%;height:100%;" shape="rect" placeholder="To-Be" data-editable="" data-filled=""></image-slot></div>
+              </div>
+            </div>
+          </div>
+          <div style="flex:1;display:flex;gap:14px;align-items:center;padding:6px 20px;background:var(--frame);border:1px solid var(--line);border-radius:14px;min-height:0;">
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0;">
+              <div style="font-size: 24px; font-weight:600; color: var(--ink); line-height: 1.25;">번호 수집 문항 프레이밍 개선</div>
+              <div style="font-size:20px;color:var(--faint);font-variant-numeric:tabular-nums;">커리큘럼 관심도를 높이고 번호 수집 거부감 완화</div>
+              <div><span class="pill pill-sm pill-success" style="gap:8px;font-variant-numeric:tabular-nums;">번호 입력 이탈률 37% → 20%</span></div>
+            </div>
+            <div style="flex:none;display:flex;align-items:center;gap:8px;">
+              <div style="display:flex;flex-direction:column;align-items:center;">
+                <div style="width:112px;height:112px;border-radius:12px;overflow:hidden;border:1px solid color-mix(in srgb,var(--danger) 24%,transparent);background:var(--surface);"><image-slot id="d2-5n1" style="width:100%;height:100%;" shape="rect" placeholder="As-Is" data-editable="" data-filled=""></image-slot></div>
+              </div>
+              <span style="flex:none;font-size:24px;color:var(--faint);">→</span>
+              <div style="display:flex;flex-direction:column;align-items:center;">
+                <div style="width:112px;height:112px;border-radius:12px;overflow:hidden;border:1px solid color-mix(in srgb,var(--pos) 30%,transparent);background:var(--surface);"><image-slot id="d2-5n2" style="width:100%;height:100%;" shape="rect" placeholder="To-Be" data-editable="" data-filled=""></image-slot></div>
+              </div>
+            </div>
+          </div>
+          <div style="flex:1;display:flex;gap:14px;align-items:center;padding:6px 20px;background:var(--frame);border:1px solid var(--line);border-radius:14px;min-height:0;">
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0;">
+              <div style="font-size: 24px; font-weight:600; color: var(--ink); line-height: 1.25;">저부담 문항 전면 배치</div>
+              <div style="font-size:20px;color:var(--faint);font-variant-numeric:tabular-nums;">나이·성별 등 저부담 인적 문항을 앞으로 배치해 진입 부담 완화</div>
+              <div><span class="pill pill-sm pill-success" style="gap:8px;font-variant-numeric:tabular-nums;">초기 질문 이탈률 13% → 3%</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:12px;">
+<div class="card stat"><div class="stat-label">설문 완료율</div><div class="stat-val">20<span class="up">→32%</span></div></div>
+<div class="card stat"><div class="stat-label">TM 신청률 (헬스지표)</div><div class="stat-val">74%<span style="color:var(--ink); font-size: 30px; font-weight:600; margin-left: 8px;">유지</span></div></div>
+        </div>
+        
+      </div>
+    </div>
+  </section>

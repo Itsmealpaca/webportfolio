@@ -1,0 +1,11 @@
+{
+  "name": "portfolio-deck-editor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "extract": "node scripts/extract-deck.mjs",
+    "dev": "node scripts/dev-server.mjs",
+    "check:slide": "node scripts/check-slide.mjs"
+  }
+}
