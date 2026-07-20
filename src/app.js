@@ -32,10 +32,12 @@ const paddingInput = document.querySelector('#paddingInput');
 const borderRadiusInput = document.querySelector('#borderRadiusInput');
 const saveEditBtn = document.querySelector('#saveEditBtn');
 const resetSelectionBtn = document.querySelector('#resetSelectionBtn');
+const IS_LOCAL_HOST = ['localhost', '127.0.0.1'].includes(location.hostname);
+const IS_DEPLOYED_STATIC = !IS_LOCAL_HOST || new URLSearchParams(location.search).get('viewer') === '1';
 
 let slides = [];
 let activeIndex = 0;
-let viewMode = 'hold';
+let viewMode = IS_DEPLOYED_STATIC ? 'scroll' : 'hold';
 let scaleMode = 'fit';
 let stageScale = 1;
 let editMode = false;
@@ -56,13 +58,13 @@ const ZOOM_SPEED = 0.0014;
 const TEXT_SELECTOR = 'h1, h2, h3, h4, h5, h6, p, span, li, blockquote, strong, em, div';
 const BLOCK_SELECTOR = '.card, .row, image-slot, img, svg, figure, h1, h2, h3, h4, h5, h6, p, li, blockquote, div, span';
 const TYPE_PRESETS = ['ttl', 'lead', 't-lead', 't-strong', 't-body', 't-caption', 't-micro', 't-bullet', 'num', 'kick', 'tag'];
-const IS_DEPLOYED_STATIC = !['localhost', '127.0.0.1'].includes(location.hostname);
 
 window.__deckPrintReady = false;
 
 init();
 
 async function init() {
+  document.body.classList.toggle('viewer-mode', IS_DEPLOYED_STATIC);
   slides = await fetchJson('/src/slides-manifest.json');
   syncEditorVisibility();
   renderList();
@@ -85,7 +87,7 @@ function bindEvents() {
 
   viewModeBtn.addEventListener('click', toggleViewMode);
   if (IS_DEPLOYED_STATIC) {
-    editModeBtn.disabled = true;
+    editModeBtn.hidden = true;
     editModeBtn.title = '배포판에서는 보기와 PDF 내보내기만 지원합니다';
   } else {
     editModeBtn.addEventListener('click', toggleEditMode);
@@ -142,6 +144,7 @@ function bindEvents() {
   borderRadiusInput.addEventListener('input', () => updateSelectedStyle('borderRadius', borderRadiusInput.value, 'px'));
   saveEditBtn.addEventListener('click', saveSelectedSlide);
   resetSelectionBtn.addEventListener('click', clearSelection);
+  syncViewModeControl();
 }
 
 async function fetchJson(url) {
@@ -458,8 +461,7 @@ function isBoldShortcut(event) {
 
 async function toggleViewMode() {
   viewMode = viewMode === 'hold' ? 'scroll' : 'hold';
-  viewModeBtn.textContent = viewMode === 'hold' ? 'Hold' : 'Scroll';
-  viewModeBtn.classList.toggle('active', viewMode === 'scroll');
+  syncViewModeControl();
   scaleMode = 'fit';
   clearSelection();
 
@@ -471,6 +473,11 @@ async function toggleViewMode() {
     await renderHoldSlide(activeIndex);
     applyScale();
   }
+}
+
+function syncViewModeControl() {
+  viewModeBtn.textContent = viewMode === 'hold' ? 'Hold' : 'Scroll';
+  viewModeBtn.classList.toggle('active', viewMode === 'scroll');
 }
 
 async function toggleEditMode() {

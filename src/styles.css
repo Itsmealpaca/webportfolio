@@ -174,6 +174,10 @@ button {
   cursor: wait;
 }
 
+.toolbar button[hidden] {
+  display: none;
+}
+
 .stage-wrap {
   min-height: 0;
   overflow: auto;
@@ -394,6 +398,52 @@ button {
   z-index: 80;
 }
 
+.viewer-mode {
+  background: #08090b;
+}
+
+.viewer-mode .app-shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.viewer-mode .deck-sidebar,
+.viewer-mode .editor-panel {
+  display: none;
+}
+
+.viewer-mode .workspace {
+  height: 100dvh;
+}
+
+.viewer-mode .topbar {
+  min-height: 64px;
+  padding: 12px 18px;
+  background: rgba(8, 9, 11, .86);
+  backdrop-filter: blur(16px);
+}
+
+.viewer-mode .topbar h1 {
+  font-size: 18px;
+}
+
+.viewer-mode .slide-meta {
+  font-size: 11px;
+}
+
+.viewer-mode .toolbar button {
+  min-width: 40px;
+  height: 36px;
+}
+
+.viewer-mode .workspace-body,
+.viewer-mode .workspace-body.editor-open {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.viewer-mode .stage-wrap {
+  padding: 28px;
+}
+
 @media (max-width: 920px) {
   .app-shell {
     grid-template-columns: 1fr;
@@ -426,6 +476,21 @@ button {
     max-height: 42vh;
     border-left: 0;
     border-top: 1px solid var(--line-app);
+  }
+
+  .viewer-mode .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .viewer-mode .toolbar {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .viewer-mode .stage-wrap {
+    padding: 18px;
   }
 }
 
