@@ -34,7 +34,6 @@ const saveEditBtn = document.querySelector('#saveEditBtn');
 const resetSelectionBtn = document.querySelector('#resetSelectionBtn');
 const IS_LOCAL_HOST = ['localhost', '127.0.0.1'].includes(location.hostname);
 const IS_DEPLOYED_STATIC = !IS_LOCAL_HOST || new URLSearchParams(location.search).get('viewer') === '1';
-const IMAGE_PREVIEW_SLIDE_LIMIT = 6;
 
 let slides = [];
 let activeIndex = 0;
@@ -50,8 +49,13 @@ let isApplyingControls = false;
 let isApplyingInlineBold = false;
 let activeDrag = null;
 let suppressNextStageClick = false;
-let imagePreviewEl = null;
+let imagePreviewTriggerEl = null;
+let imagePreviewModalEl = null;
 let imagePreviewSlot = null;
+let imagePreviewTriggerTimer = null;
+let imagePreviewPointer = null;
+let overviewHoverCard = null;
+let projectSummaryHoverCard = null;
 const slideHtml = new Map();
 const undoStack = [];
 const MIN_SCALE = 0.15;
@@ -82,15 +86,32 @@ async function init() {
 function bindEvents() {
   window.addEventListener('hashchange', () => goTo(readIndexFromHash()));
   window.addEventListener('resize', applyScale);
+  window.addEventListener('blur', hideImagePreviewTrigger);
+  window.addEventListener('scroll', hideImagePreviewTrigger, true);
+  window.addEventListener('wheel', hideImagePreviewTrigger, { capture: true, passive: true });
+  window.addEventListener('mouseout', handleWindowMouseOut);
+  document.addEventListener('visibilitychange', handleVisibilityChange);
   window.addEventListener('keydown', handleKeys);
-  stageWrap.addEventListener('scroll', handleStageScroll, { passive: true });
+  stageWrap.addEventListener('scroll', handleStageWrapScroll, { passive: true });
   stageWrap.addEventListener('wheel', handleWheelZoom, { passive: false });
   stage.addEventListener('pointermove', handleImagePreviewMove);
-  stage.addEventListener('pointerleave', hideImagePreview);
+  stage.addEventListener('pointerleave', hideImagePreviewTrigger);
+  stage.addEventListener('pointermove', handleOverviewProjectHover);
+  stage.addEventListener('pointerleave', clearOverviewProjectHover);
+  stage.addEventListener('pointermove', handleProjectSummaryHover);
+  stage.addEventListener('pointerleave', clearProjectSummaryHover);
+  stage.addEventListener('pointermove', handleCoverParallax);
+  stage.addEventListener('pointerleave', resetCoverParallax);
   stage.addEventListener('mousemove', handleImagePreviewMove);
-  stage.addEventListener('mouseleave', hideImagePreview);
+  stage.addEventListener('mouseleave', hideImagePreviewTrigger);
+  stage.addEventListener('mouseleave', clearOverviewProjectHover);
+  stage.addEventListener('mouseleave', clearProjectSummaryHover);
+  stage.addEventListener('mouseleave', resetCoverParallax);
   stage.addEventListener('pointerdown', handleStagePointerDown);
+  stage.addEventListener('click', handleImagePreviewClick);
+  stage.addEventListener('click', handleOverviewProjectClick);
   stage.addEventListener('click', handleStageClick);
+  stage.addEventListener('keydown', handleOverviewProjectKeydown);
 
   viewModeBtn.addEventListener('click', toggleViewMode);
   if (IS_DEPLOYED_STATIC) {
@@ -177,6 +198,10 @@ function renderList() {
 
 async function goTo(index) {
   if (!slides.length) return;
+  hideImagePreviewTrigger();
+  closeImagePreviewModal();
+  clearOverviewProjectHover();
+  clearProjectSummaryHover();
   activeIndex = Math.max(0, Math.min(slides.length - 1, index));
   clearSelection();
 
@@ -203,6 +228,11 @@ async function getSlideHtml(index) {
 async function renderHoldSlide(index) {
   stage.className = `stage hold-mode${editMode ? ' edit-mode' : ''}`;
   stage.innerHTML = slideFrame(await getSlideHtml(index), index);
+  const frame = stage.querySelector('.slide-frame');
+  prepareHoldReveal(frame);
+  prepareArrowAnimations(frame);
+  prepareMetricCountUp(frame);
+  requestAnimationFrame(() => frame?.classList.add('is-entering'));
 }
 
 async function renderScrollSlides() {
@@ -340,61 +370,683 @@ function slideFrame(html, index) {
   return `<div class="slide-frame" data-index="${index}">${html}</div>`;
 }
 
-function handleImagePreviewMove(event) {
-  if (!IS_DEPLOYED_STATIC || editMode || isPrintRoute()) return;
-  const slot = findPreviewSlotAtPoint(event.clientX, event.clientY);
-  if (!slot) {
-    hideImagePreview();
-    return;
+function prepareHoldReveal(frame) {
+  if (!frame || isPrintRoute()) return;
+  const section = frame.querySelector('.s');
+  const title = findSlideTitle(section);
+  if (!section || !title) return;
+
+  section.querySelectorAll('.reveal-item').forEach((item) => {
+    item.classList.remove('reveal-item');
+    item.style.removeProperty('--reveal-delay');
+  });
+
+  const summary = findSummaryBulletGroup(section, title);
+  const titleCompanions = findTitleCompanions(section, title);
+  const projectSummaryCards = findProjectSummaryCards(section);
+  const customRevealSteps = findCustomRevealSteps(section, title, summary);
+  const revealSteps = customRevealSteps || [[title, ...titleCompanions]];
+
+  if (customRevealSteps) {
+    // Custom slide steps are intentionally authored as whole beats.
+  } else if (projectSummaryCards.length) {
+    projectSummaryCards.forEach((card) => revealSteps.push([card]));
+  } else if (summary.rows.length) {
+    revealSteps.push(summary.rows.slice(0, 2));
+    revealSteps.push(findBodyContentAfter(section, summary.container));
+  } else {
+    const columns = findPrimaryContentColumns(section, title, titleCompanions);
+    revealSteps.push(columns.left);
+    revealSteps.push(columns.right);
   }
-  showImagePreview(slot);
+
+  let stepIndex = 0;
+  revealSteps.forEach((items) => {
+    const visibleItems = items.filter(Boolean);
+    if (!visibleItems.length) return;
+    const isSummaryBulletStep = summary.rows.length && stepIndex === 1;
+    const itemOffset = customRevealSteps || isSummaryBulletStep ? 0 : null;
+    visibleItems.forEach((item, itemIndex) => markRevealItem(item, stepIndex, itemOffset ?? itemIndex));
+    stepIndex += 1;
+  });
 }
 
-function showImagePreview(slot) {
-  const src = slot.getAttribute('src');
-  if (!src) return;
-  if (slot === imagePreviewSlot && imagePreviewEl?.classList.contains('is-visible')) return;
-  imagePreviewSlot = slot;
-  if (!imagePreviewEl) {
-    imagePreviewEl = document.createElement('div');
-    imagePreviewEl.className = 'image-hover-preview';
-    imagePreviewEl.setAttribute('aria-hidden', 'true');
-    imagePreviewEl.innerHTML = '<img alt="">';
-    document.body.appendChild(imagePreviewEl);
+function findSlideTitle(section) {
+  if (!section) return null;
+  const explicitTitle = section.querySelector('.ttl, h1, h2');
+  if (explicitTitle) return explicitTitle;
+  return [...section.children].find((child) => child.textContent.trim()) || null;
+}
+
+function findTitleCompanions(section, title) {
+  const children = [...section.children];
+  const titleIndex = children.indexOf(title);
+  return children
+    .slice(Math.max(0, titleIndex + 1))
+    .filter((child) => child.matches('.lead'));
+}
+
+function findSummaryBulletGroup(section, title) {
+  const children = [...section.children];
+  const titleIndex = children.indexOf(title);
+  const afterTitle = children.slice(Math.max(0, titleIndex + 1));
+
+  for (const child of afterTitle) {
+    const candidates = [child, ...child.children];
+    for (const candidate of candidates) {
+      const rows = [...candidate.children].filter(isBulletRow);
+      if (rows.length >= 1 && rows.length <= 3 && rows.every(isBulletRow)) {
+        return { container: candidate, rows };
+      }
+    }
   }
 
-  const image = imagePreviewEl.querySelector('img');
-  const fallbackSrc = new URL(src, `${location.origin}/`).href;
+  return { container: null, rows: [] };
+}
+
+function findProjectSummaryCards(section) {
+  return [...section.querySelectorAll('.project-summary-card')];
+}
+
+function findCustomRevealSteps(section, title, summary) {
+  const label = section.dataset.label || '';
+  const children = [...section.children];
+  const titleIndex = children.indexOf(title);
+  const afterTitle = children.slice(Math.max(0, titleIndex + 1));
+  const summaryRows = summary.rows.slice(0, 2);
+  const steps = [[title]];
+  const addSummary = () => {
+    if (summaryRows.length) steps.push(summaryRows);
+  };
+  const contentAfterSummary = () => findBodyContentAfter(section, summary.container);
+
+  if (label.startsWith('2-10')) {
+    const intro = afterTitle.find((child) => child.textContent.trim() && !child.matches('.reveal-item'));
+    const main = afterTitle.find((child) => getMeaningfulChildren(child).length >= 3);
+    if (intro) steps[0].push(intro);
+    getMeaningfulChildren(main).forEach((column) => steps.push([column]));
+    return steps;
+  }
+
+  if (label.startsWith('2-7')) {
+    addSummary();
+    const mainGrid = contentAfterSummary()[0];
+    const [leftSystem, effects] = getMeaningfulChildren(mainGrid);
+    const [headerGrid, bodyGrid] = getMeaningfulChildren(leftSystem);
+    const headers = getMeaningfulChildren(headerGrid);
+    const areas = getMeaningfulChildren(bodyGrid);
+    steps.push([headers[0], areas[0]]);
+    steps.push([areas[1]]);
+    steps.push([headers[1], areas[2]]);
+    steps.push([effects]);
+    return steps;
+  }
+
+  if (label.startsWith('2-6') || label.startsWith('1-8')) {
+    addSummary();
+    const main = contentAfterSummary()[0];
+    const columns = findRevealColumnChildren(main);
+    columns.forEach((column) => steps.push([column]));
+    return steps;
+  }
+
+  if (label.startsWith('2-4')) {
+    addSummary();
+    const main = contentAfterSummary()[0];
+    const [topGrid, bottomCard] = getMeaningfulChildren(main);
+    getMeaningfulChildren(topGrid).forEach((card) => steps.push([card]));
+    steps.push([bottomCard]);
+    return steps;
+  }
+
+  if (label.startsWith('2-5')) {
+    const main = afterTitle.find((child) => getMeaningfulChildren(child).length === 2);
+    const [leftColumn, rightColumn] = getMeaningfulChildren(main);
+    steps.push([leftColumn]);
+    steps.push([rightColumn]);
+    return steps;
+  }
+
+  if (label.startsWith('2-2')) {
+    addSummary();
+    const main = contentAfterSummary()[0];
+    const [funnel, details] = getMeaningfulChildren(main);
+    const detailGrid = details?.querySelector('[data-role="acquisition-title"]')?.parentElement;
+    const detailLabels = details ? [...details.querySelectorAll('.pill-sm')] : [];
+    const detailItems = detailGrid ? [...detailGrid.children].slice(0, 9) : [];
+    const connectionTags = [
+      details?.querySelector('[data-role="project-1-tag"]'),
+      details?.querySelector('[data-role="project-2-tag"]'),
+    ].filter(Boolean);
+    steps.push([funnel]);
+    steps.push([...detailLabels, ...detailItems]);
+    steps.push(connectionTags);
+    return steps;
+  }
+
+  if (label.startsWith('1-10')) {
+    const note = afterTitle.find((child) => child.matches('.card'));
+    const grid = afterTitle.find((child) => getMeaningfulChildren(child).length === 2);
+    if (note) steps.push([note]);
+    getMeaningfulChildren(grid).forEach((column) => steps.push([column]));
+    return steps;
+  }
+
+  if (label.startsWith('1-4')) {
+    addSummary();
+    const main = contentAfterSummary()[0];
+    getMeaningfulChildren(main).forEach((row) => steps.push([row]));
+    return steps;
+  }
+
+  if (label.startsWith('0-2')) {
+    addSummary();
+    const main = contentAfterSummary()[0];
+    const [introCard, timeline] = getMeaningfulChildren(main);
+    if (introCard) steps.push([introCard]);
+    const timelineRail = timeline?.children[0];
+    const timelineDots = timeline?.children[1]?.querySelectorAll('span') || [];
+    const timelineCards = timeline?.querySelectorAll('.card') || [];
+    [...timelineCards].forEach((card, index) => {
+      const timelineItems = [timelineDots[index], card];
+      if (index === 0) {
+        timelineRail?.classList.add('timeline-rail-reveal');
+        timelineItems.unshift(timelineRail);
+      }
+      steps.push(timelineItems);
+    });
+    return steps;
+  }
+
+  return null;
+}
+
+function isBulletRow(row) {
+  return row.classList.contains('row') || Boolean(row.querySelector(':scope > .b, :scope > .t-bullet'));
+}
+
+function findBodyContentAfter(section, anchor) {
+  if (anchor && anchor.parentElement && anchor.parentElement !== section) {
+    const siblings = [...anchor.parentElement.children];
+    return siblings
+      .slice(Math.max(0, siblings.indexOf(anchor) + 1))
+      .filter((child) => !child.matches('.ttl') && !child.matches('.reveal-item'));
+  }
+
+  const children = [...section.children];
+  const startIndex = anchor ? children.indexOf(anchor) + 1 : 0;
+  return children
+    .slice(Math.max(0, startIndex))
+    .filter((child) => !child.matches('.ttl') && !child.matches('.reveal-item'));
+}
+
+function findPrimaryContentColumns(section, title, excluded = []) {
+  const excludedItems = new Set(excluded);
+  const children = [...section.children];
+  const titleIndex = children.indexOf(title);
+  const content = children
+    .slice(Math.max(0, titleIndex + 1))
+    .filter((child) => !excludedItems.has(child))
+    .filter((child) => child.textContent.trim() || child.querySelector('image-slot, img, svg'));
+
+  if (content.length >= 2) {
+    return {
+      left: content.slice(0, 1),
+      right: content.slice(1),
+    };
+  }
+
+  const primary = content[0];
+  const directChildren = findRevealColumnChildren(primary);
+
+  if (directChildren.length >= 2) {
+    return {
+      left: [directChildren[0]],
+      right: directChildren.slice(1),
+    };
+  }
+
+  return {
+    left: content.slice(0, 1),
+    right: content.slice(1),
+  };
+}
+
+function findRevealColumnChildren(container) {
+  let current = container;
+  let directChildren = getMeaningfulChildren(current);
+
+  while (directChildren.length === 1) {
+    current = directChildren[0];
+    directChildren = getMeaningfulChildren(current);
+  }
+
+  return directChildren;
+}
+
+function getMeaningfulChildren(container) {
+  if (!container) return [];
+  return [...container.children].filter((child) => child.textContent.trim() || child.querySelector('image-slot, img, svg'));
+}
+
+function markRevealItem(item, stepIndex, itemIndex) {
+  item.classList.add('reveal-item');
+  item.style.setProperty('--reveal-delay', `${160 + stepIndex * 320 + itemIndex * 90}ms`);
+}
+
+function prepareArrowAnimations(frame) {
+  if (!frame || isPrintRoute()) return;
+  const section = frame.querySelector('.s');
+  const isJourneySlide = section?.dataset.label?.startsWith('1-4');
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  frame.querySelectorAll('.arrow-draw-line, .arrow-marker-line, .arrow-head-reveal, .text-arrow-reveal, .journey-arrow-reveal, .journey-progress-line, .journey-progress-head').forEach((element) => {
+    if (element.classList.contains('arrow-marker-line') && element.dataset.originalMarkerEnd) {
+      element.setAttribute('marker-end', element.dataset.originalMarkerEnd);
+      delete element.dataset.originalMarkerEnd;
+    }
+    element.classList.remove('arrow-draw-line');
+    element.classList.remove('arrow-marker-line');
+    element.classList.remove('arrow-head-reveal');
+    element.classList.remove('text-arrow-reveal');
+    element.classList.remove('journey-arrow-reveal');
+    element.classList.remove('journey-progress-line');
+    element.classList.remove('journey-progress-head');
+    element.style.removeProperty('--arrow-path-length');
+    element.style.removeProperty('--text-arrow-color');
+  });
+
+  frame.querySelectorAll('svg').forEach((svg) => {
+    const lines = [...svg.querySelectorAll('line, path')].filter(isArrowDrawableLine);
+    const arrowHeads = [...svg.querySelectorAll('polygon')].filter((polygon) => polygon.closest('defs') == null);
+    if (!isArrowSvg(svg, lines, arrowHeads)) return;
+
+    lines.forEach((line) => {
+      const length = getSvgPathLength(line);
+      if (!length) return;
+      line.classList.add('arrow-draw-line');
+      line.style.setProperty('--arrow-path-length', `${Math.ceil(length)}`);
+      prepareMarkerArrowHead(line, reduceMotion);
+    });
+    arrowHeads.forEach((head) => head.classList.add('arrow-head-reveal'));
+  });
+
+  frame.querySelectorAll('span, div').forEach((element) => {
+    const text = element.textContent.trim();
+    if (!['→', '←', '↓', '↑'].includes(text)) return;
+    if (element.children.length) return;
+    element.style.setProperty('--text-arrow-color', getComputedStyle(element).color);
+    element.classList.add('text-arrow-reveal');
+    element.dataset.arrowDirection = text;
+    if (isJourneySlide && text === '→') element.classList.add('journey-arrow-reveal');
+  });
+
+  if (isJourneySlide) {
+    const progressLine = [...section.querySelectorAll('div')]
+      .find((element) => {
+        const style = element.getAttribute('style') || '';
+        return style.includes('left:12.5%') && style.includes('background:var(--pos)');
+      });
+    progressLine?.classList.add('journey-progress-line');
+    progressLine?.querySelector('span')?.classList.add('journey-progress-head');
+
+    const failureMarker = [...section.querySelectorAll('span')]
+      .find((element) => {
+        const style = element.getAttribute('style') || '';
+        return style.includes('width:52px') && element.querySelector('path[fill="var(--warn)"]');
+      });
+    failureMarker?.classList.add('journey-failure-marker');
+
+    const ahaMarker = [...section.querySelectorAll('span')]
+      .find((element) => {
+        const style = element.getAttribute('style') || '';
+        return style.includes('width:40px')
+          && style.includes('background:var(--frame)')
+          && style.includes('color:var(--pos)')
+          && element.textContent.trim() === '✓';
+      });
+    ahaMarker?.classList.add('journey-pulse-marker');
+  }
+}
+
+function prepareMarkerArrowHead(line, reduceMotion) {
+  const markerEnd = line.getAttribute('marker-end');
+  if (!markerEnd || reduceMotion) return;
+
+  line.dataset.originalMarkerEnd = markerEnd;
+  line.removeAttribute('marker-end');
+  line.classList.add('arrow-marker-line');
+  line.addEventListener('animationend', (event) => {
+    if (event.animationName !== 'arrow-line-draw') return;
+    if (!line.isConnected || !line.dataset.originalMarkerEnd) return;
+    line.setAttribute('marker-end', line.dataset.originalMarkerEnd);
+    delete line.dataset.originalMarkerEnd;
+  }, { once: true });
+}
+
+function prepareMetricCountUp(frame) {
+  if (!frame || editMode || isPrintRoute()) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const metricTargets = findMetricCountTargets(frame);
+
+  metricTargets.forEach((target) => {
+    if (!target || target.querySelector('.count-up-number')) return;
+    const countSpans = wrapCountUpNumbers(target);
+    if (!countSpans.length) return;
+    window.setTimeout(() => {
+      if (!target.isConnected) return;
+      startMetricCountUp(countSpans);
+    }, getMetricCountStartDelay(target));
+  });
+}
+
+function findMetricCountTargets(frame) {
+  const targets = [
+    ...frame.querySelectorAll('.card .stat-val .up'),
+    ...frame.querySelectorAll('.card .stat-val[style*="color: var(--pos)"], .card .stat-val[style*="color:var(--pos)"]'),
+    ...frame.querySelectorAll('.card [style*="color: var(--pos)"], .card [style*="color:var(--pos)"]'),
+  ];
+
+  return [...new Set(targets)].filter((target, _index, allTargets) => {
+    if (!/\d/.test(target.textContent)) return false;
+    if (!target.closest('.card')) return false;
+    if (target.closest('.project-summary-card')) return false;
+    if (target.closest('.pill-success')) return false;
+    if (target.closest('[data-label^="1-4"]')) return false;
+    if (allTargets.some((candidate) => candidate !== target && candidate.contains(target))) return false;
+    return true;
+  });
+}
+
+function wrapCountUpNumbers(target) {
+  const spans = [];
+  const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      if (!/\d/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+      if (node.parentElement?.closest('image-slot, script, style, .count-up-number')) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    },
+  });
+  const textNodes = [];
+  while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+  textNodes.forEach((node) => {
+    const fragment = document.createDocumentFragment();
+    const text = node.nodeValue;
+    let lastIndex = 0;
+
+    text.replace(/\d+(?:\.\d+)?/g, (match, offset) => {
+      if (!isCountableMetricNumber(text, match, offset)) return match;
+      if (offset > lastIndex) fragment.append(text.slice(lastIndex, offset));
+      const span = document.createElement('span');
+      span.className = 'count-up-number';
+      span.dataset.countOriginal = match;
+      span.style.setProperty('--count-width', `${match.length}ch`);
+      span.textContent = formatCountValue(0, getDecimalPlaces(match));
+      fragment.append(span);
+      spans.push(span);
+      lastIndex = offset + match.length;
+      return match;
+    });
+
+    if (lastIndex < text.length) fragment.append(text.slice(lastIndex));
+    node.replaceWith(fragment);
+  });
+
+  return spans;
+}
+
+function isCountableMetricNumber(text, match, offset) {
+  const nextText = text.slice(offset + match.length, offset + match.length + 2);
+  return nextText !== '개월';
+}
+
+function getMetricCountStartDelay(target) {
+  const revealItem = target.closest('.reveal-item');
+  if (!revealItem) return 180;
+  const delay = getComputedStyle(revealItem).getPropertyValue('--reveal-delay').trim();
+  return parseCssTime(delay) + 460;
+}
+
+function parseCssTime(value) {
+  if (!value) return 0;
+  if (value.endsWith('ms')) return Number.parseFloat(value) || 0;
+  if (value.endsWith('s')) return (Number.parseFloat(value) || 0) * 1000;
+  return Number.parseFloat(value) || 0;
+}
+
+function startMetricCountUp(spans) {
+  const startTime = performance.now();
+  const baseDuration = 760;
+
+  function tick(now) {
+    let isDone = true;
+    spans.forEach((span, index) => {
+      if (!span.isConnected) return;
+      const original = span.dataset.countOriginal;
+      const target = Number.parseFloat(original);
+      const decimals = getDecimalPlaces(original);
+      const delay = index * 45;
+      const elapsed = now - startTime - delay;
+      const progress = Math.max(0, Math.min(1, elapsed / baseDuration));
+      const eased = 1 - Math.pow(1 - progress, 3);
+      span.textContent = formatCountValue(target * eased, decimals);
+      span.classList.toggle('is-counting', progress > 0 && progress < 1);
+      if (progress < 1) isDone = false;
+    });
+
+    if (!isDone) requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+}
+
+function getDecimalPlaces(value) {
+  return (String(value).split('.')[1] || '').length;
+}
+
+function formatCountValue(value, decimals) {
+  return value.toFixed(decimals);
+}
+
+function isArrowDrawableLine(element) {
+  const stroke = element.getAttribute('stroke');
+  if (!stroke || stroke === 'none') return false;
+  if (element.closest('defs')) return false;
+  if (element.tagName.toLowerCase() === 'path' && element.getAttribute('fill') && element.getAttribute('fill') !== 'none') return false;
+  return true;
+}
+
+function isArrowSvg(svg, lines, arrowHeads) {
+  if (svg.querySelector('[marker-end]')) return true;
+  if (svg.dataset.role?.includes('arrow')) return true;
+  if (arrowHeads.length && lines.length) return true;
+  return lines.length >= 3 && !svg.closest('[style*="width:34px"], [style*="width:56px"], [style*="width:28px"]');
+}
+
+function getSvgPathLength(element) {
+  try {
+    if (typeof element.getTotalLength === 'function') return element.getTotalLength();
+  } catch (error) {
+    return 0;
+  }
+
+  if (element.tagName.toLowerCase() !== 'line') return 0;
+  const x1 = Number.parseFloat(element.getAttribute('x1') || '0');
+  const y1 = Number.parseFloat(element.getAttribute('y1') || '0');
+  const x2 = Number.parseFloat(element.getAttribute('x2') || '0');
+  const y2 = Number.parseFloat(element.getAttribute('y2') || '0');
+  return Math.hypot(x2 - x1, y2 - y1);
+}
+
+function handleImagePreviewMove(event) {
+  if (editMode || isPrintRoute()) return;
+  imagePreviewPointer = { x: event.clientX, y: event.clientY };
+  const slot = findPreviewSlotAtPoint(event.clientX, event.clientY);
+  if (!slot) {
+    hideImagePreviewTrigger();
+    return;
+  }
+  showImagePreviewTrigger(slot);
+}
+
+function handleImagePreviewClick(event) {
+  if (editMode || isPrintRoute()) return;
+  const slot = findPreviewSlotAtPoint(event.clientX, event.clientY);
+  if (!slot) return;
+  event.preventDefault();
+  event.stopPropagation();
+  openImagePreviewModal(slot);
+}
+
+function showImagePreviewTrigger(slot) {
+  if (slot === imagePreviewSlot && imagePreviewTriggerEl?.classList.contains('is-visible')) return;
+  imagePreviewSlot = slot;
+
+  if (!imagePreviewTriggerEl) {
+    imagePreviewTriggerEl = document.createElement('div');
+    imagePreviewTriggerEl.className = 'image-preview-trigger';
+    imagePreviewTriggerEl.setAttribute('aria-hidden', 'true');
+    imagePreviewTriggerEl.innerHTML = '<span class="image-preview-trigger__icon"></span>';
+    document.body.appendChild(imagePreviewTriggerEl);
+  }
+
+  const rect = slot.getBoundingClientRect();
+  imagePreviewTriggerEl.style.left = `${rect.left + rect.width / 2}px`;
+  imagePreviewTriggerEl.style.top = `${rect.top + rect.height / 2}px`;
+  imagePreviewTriggerEl.classList.add('is-visible');
+  scheduleImagePreviewTriggerHide();
+}
+
+function hideImagePreviewTrigger() {
+  imagePreviewSlot = null;
+  imagePreviewPointer = null;
+  window.clearTimeout(imagePreviewTriggerTimer);
+  imagePreviewTriggerTimer = null;
+  imagePreviewTriggerEl?.classList.remove('is-visible');
+}
+
+function scheduleImagePreviewTriggerHide() {
+  window.clearTimeout(imagePreviewTriggerTimer);
+  imagePreviewTriggerTimer = window.setTimeout(validateImagePreviewTrigger, 300);
+}
+
+function validateImagePreviewTrigger() {
+  if (!imagePreviewSlot || !imagePreviewPointer) {
+    hideImagePreviewTrigger();
+    return;
+  }
+
+  if (findPreviewSlotAtPoint(imagePreviewPointer.x, imagePreviewPointer.y) !== imagePreviewSlot) {
+    hideImagePreviewTrigger();
+    return;
+  }
+
+  scheduleImagePreviewTriggerHide();
+}
+
+function handleWindowMouseOut(event) {
+  if (!event.relatedTarget) hideImagePreviewTrigger();
+}
+
+function handleVisibilityChange() {
+  if (document.hidden) hideImagePreviewTrigger();
+}
+
+function handleCoverParallax(event) {
+  if (viewMode !== 'hold' || editMode || isPrintRoute()) return;
+  const frame = event.target.closest?.('.slide-frame');
+  const cover = frame?.querySelector('#project-1-cover-image, #project-2-cover-image');
+  if (!cover) {
+    resetCoverParallax();
+    return;
+  }
+
+  const rect = frame.getBoundingClientRect();
+  const x = ((event.clientX - rect.left) / rect.width - 0.5) * 16;
+  const y = ((event.clientY - rect.top) / rect.height - 0.5) * 16;
+  cover.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.025)`;
+}
+
+function resetCoverParallax() {
+  stage.querySelectorAll('#project-1-cover-image, #project-2-cover-image').forEach((cover) => {
+    cover.style.transform = '';
+  });
+}
+
+function openImagePreviewModal(slot) {
+  const src = getPreviewTargetSrc(slot);
+  if (!src) return;
+  hideImagePreviewTrigger();
+
+  if (!imagePreviewModalEl) {
+    imagePreviewModalEl = document.createElement('div');
+    imagePreviewModalEl.className = 'image-preview-modal';
+    imagePreviewModalEl.setAttribute('role', 'dialog');
+    imagePreviewModalEl.setAttribute('aria-modal', 'true');
+    imagePreviewModalEl.innerHTML = `
+      <button class="image-preview-modal__close" type="button" aria-label="닫기">×</button>
+      <img alt="">
+    `;
+    imagePreviewModalEl.addEventListener('click', (modalEvent) => {
+      if (modalEvent.target === imagePreviewModalEl) closeImagePreviewModal();
+    });
+    imagePreviewModalEl.querySelector('button').addEventListener('click', closeImagePreviewModal);
+    document.body.appendChild(imagePreviewModalEl);
+  }
+
+  const image = imagePreviewModalEl.querySelector('img');
+  const fallbackSrc = toAbsoluteUrl(src);
   image.onerror = () => {
     if (image.src !== fallbackSrc) image.src = fallbackSrc;
   };
-  image.src = getPreviewImageSrc(src);
-  image.alt = slot.getAttribute('placeholder') || '확대 이미지';
-  imagePreviewEl.classList.add('is-visible');
+  image.src = getPreviewImageSrc(slot, src);
+  image.alt = slot.getAttribute('placeholder') || slot.getAttribute('alt') || '확대 이미지';
+  imagePreviewModalEl.classList.add('is-visible');
 }
 
-function hideImagePreview() {
-  imagePreviewSlot = null;
-  imagePreviewEl?.classList.remove('is-visible');
+function closeImagePreviewModal() {
+  const image = imagePreviewModalEl?.querySelector('img');
+  if (image) {
+    image.onerror = null;
+    image.removeAttribute('src');
+    image.removeAttribute('alt');
+  }
+  imagePreviewModalEl?.classList.remove('is-visible');
 }
 
 function findPreviewSlotAtPoint(clientX, clientY) {
   if (clientX == null || clientY == null) return null;
   return [...stage.querySelectorAll('.slide-frame')]
-    .slice(0, IMAGE_PREVIEW_SLIDE_LIMIT)
-    .flatMap((frame) => [...frame.querySelectorAll('image-slot[src]')])
-    .find((slot) => {
-      const rect = slot.getBoundingClientRect();
+    .flatMap((frame) => [...frame.querySelectorAll('image-slot, img[src]')])
+    .find((imageTarget) => {
+      if (imageTarget.matches('#project-1-cover-image, #project-2-cover-image')) return false;
+      if (!getPreviewTargetSrc(imageTarget)) return false;
+      const rect = imageTarget.getBoundingClientRect();
       return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
     }) || null;
 }
 
-function getPreviewImageSrc(src) {
+function getPreviewTargetSrc(target) {
+  if (target.matches?.('image-slot')) {
+    return target.shadowRoot?.querySelector('.frame img')?.getAttribute('src') || target.getAttribute('src') || '';
+  }
+
+  return target.getAttribute('src') || '';
+}
+
+function getPreviewImageSrc(target, src) {
+  if (!target.matches?.('image-slot')) return toAbsoluteUrl(src);
   const originalSrc = src.replace(
     /^assets\/replacements\/(.+)\.png$/,
     'assets/replacements/originals/$1-original.png',
   );
-  return new URL(originalSrc, `${location.origin}/`).href;
+  return toAbsoluteUrl(originalSrc);
+}
+
+function toAbsoluteUrl(src) {
+  if (src.startsWith('data:') || src.startsWith('blob:')) return src;
+  return new URL(src, `${location.origin}/`).href;
 }
 
 function updateActiveSlide() {
@@ -470,6 +1122,12 @@ function clampScale(value) {
 }
 
 function handleKeys(event) {
+  if (event.key === 'Escape' && imagePreviewModalEl?.classList.contains('is-visible')) {
+    event.preventDefault();
+    closeImagePreviewModal();
+    return;
+  }
+
   if (editMode && selectedElement && isBoldShortcut(event)) {
     event.preventDefault();
     if (isTextEditorTarget(event.target)) toggleEditorInlineBold();
@@ -542,6 +1200,8 @@ async function toggleViewMode() {
 function syncViewModeControl() {
   viewModeBtn.textContent = viewMode === 'hold' ? 'Hold' : 'Scroll';
   viewModeBtn.classList.toggle('active', viewMode === 'scroll');
+  document.body.classList.toggle('hold-view', viewMode === 'hold' && !isPrintRoute());
+  document.body.classList.toggle('scroll-view', viewMode === 'scroll' && !isPrintRoute());
 }
 
 async function toggleEditMode() {
@@ -567,6 +1227,11 @@ function scrollToSlide(index, behavior = 'smooth') {
   if (!frame) return;
   const top = frame.offsetTop - 24;
   stageWrap.scrollTo({ top, left: Math.max(0, (stageWrap.scrollWidth - stageWrap.clientWidth) / 2), behavior });
+}
+
+function handleStageWrapScroll() {
+  hideImagePreviewTrigger();
+  handleStageScroll();
 }
 
 function handleStageScroll() {
@@ -706,6 +1371,58 @@ function handleStageClick(event) {
   event.preventDefault();
   event.stopPropagation();
   selectElement(target, Number(frame.dataset.index));
+}
+
+function handleOverviewProjectClick(event) {
+  if (editMode || isPrintRoute()) return;
+  const card = event.target.closest('.overview-project-card[data-target-slide]');
+  if (!card || !stage.contains(card)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  openOverviewProject(card);
+}
+
+function handleOverviewProjectKeydown(event) {
+  if (editMode || isPrintRoute()) return;
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  const card = event.target.closest('.overview-project-card[data-target-slide]');
+  if (!card || !stage.contains(card)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  openOverviewProject(card);
+}
+
+function openOverviewProject(card) {
+  const index = slides.findIndex((slide) => slide.id === card.dataset.targetSlide);
+  if (index >= 0) goTo(index);
+}
+
+function handleOverviewProjectHover(event) {
+  const card = event.target.closest?.('.overview-project-card');
+  if (card === overviewHoverCard) return;
+  clearOverviewProjectHover();
+  if (!card || !stage.contains(card)) return;
+  overviewHoverCard = card;
+  overviewHoverCard.classList.add('is-hovered');
+}
+
+function clearOverviewProjectHover() {
+  overviewHoverCard?.classList.remove('is-hovered');
+  overviewHoverCard = null;
+}
+
+function handleProjectSummaryHover(event) {
+  const card = event.target.closest?.('.project-summary-card');
+  if (card === projectSummaryHoverCard) return;
+  clearProjectSummaryHover();
+  if (!card || !stage.contains(card)) return;
+  projectSummaryHoverCard = card;
+  projectSummaryHoverCard.classList.add('is-hovered');
+}
+
+function clearProjectSummaryHover() {
+  projectSummaryHoverCard?.classList.remove('is-hovered');
+  projectSummaryHoverCard = null;
 }
 
 function findEditableTarget(start) {
@@ -978,8 +1695,37 @@ function getCleanSlideHtml(section) {
     element.classList.remove('editable-target');
     element.classList.remove('dragging-target');
   });
+  clone.querySelectorAll('.reveal-item').forEach((element) => {
+    element.classList.remove('reveal-item');
+    element.classList.remove('timeline-rail-reveal');
+    element.style.removeProperty('--reveal-delay');
+  });
+  clone.querySelectorAll('.arrow-draw-line, .arrow-marker-line, .arrow-head-reveal, .text-arrow-reveal, .journey-arrow-reveal, .journey-progress-line, .journey-progress-head, .journey-failure-marker, .journey-pulse-marker').forEach((element) => {
+    if (element.classList.contains('arrow-marker-line') && element.dataset.originalMarkerEnd) {
+      element.setAttribute('marker-end', element.dataset.originalMarkerEnd);
+      delete element.dataset.originalMarkerEnd;
+    }
+    element.classList.remove('arrow-draw-line');
+    element.classList.remove('arrow-marker-line');
+    element.classList.remove('arrow-head-reveal');
+    element.classList.remove('text-arrow-reveal');
+    element.classList.remove('journey-arrow-reveal');
+    element.classList.remove('journey-progress-line');
+    element.classList.remove('journey-progress-head');
+    element.classList.remove('journey-failure-marker');
+    element.classList.remove('journey-pulse-marker');
+    element.style.removeProperty('--arrow-path-length');
+    element.style.removeProperty('--text-arrow-color');
+    element.removeAttribute('data-arrow-direction');
+  });
+  clone.querySelectorAll('.count-up-number').forEach((element) => {
+    element.replaceWith(element.dataset.countOriginal || element.textContent);
+  });
   clone.classList.remove('editable-target');
   clone.classList.remove('dragging-target');
+  clone.classList.remove('reveal-item');
+  clone.classList.remove('timeline-rail-reveal');
+  clone.style.removeProperty('--reveal-delay');
   return clone.outerHTML;
 }
 
